@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RigCalc Pro — حاسبة الحفر | Drilling Calculator</title>
+<meta name="description" content="RigCalc Pro: offline bilingual drilling calculator — Ton-Mile, Hydraulics and Kill Sheet basics with documented formulas.">
+<style>
+:root{
+  --bg:#07111f; --bg2:#0b1c31; --card:rgba(16,34,56,.86); --card2:rgba(22,45,72,.72);
+  --line:rgba(148,190,233,.18); --text:#eef6ff; --muted:#a9bfd6; --amber:#ffb224;
+  --amber2:#ff7a1a; --cyan:#38d6e8; --green:#3ddc97; --red:#ff6b6b; --radius:20px;
+  --shadow:0 24px 60px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:
+  radial-gradient(900px 500px at 85% -10%,rgba(255,178,36,.20),transparent 60%),
+  radial-gradient(900px 600px at 0% 0%,rgba(56,214,232,.16),transparent 55%),
+  linear-gradient(180deg,var(--bg),var(--bg2) 55%,#06101d);color:var(--text);min-height:100vh}
+a{color:var(--cyan)}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 56px}
+header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,17,31,.82);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.2px;font-size:1.15rem}
+.logo .mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--amber),var(--amber2));color:#1a1000;box-shadow:0 8px 24px rgba(255,150,20,.35)}
+.logo small{display:block;font-weight:600;color:var(--muted);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--text);padding:9px 15px;border-radius:999px;cursor:pointer;font-weight:700;transition:.18s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,178,36,.55)}
+.btn.primary{background:linear-gradient(135deg,var(--amber),var(--amber2));color:#1c1100;border:0}
+.hero{padding:52px 0 26px;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center}
+.eyebrow{color:var(--amber);font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:.78rem}
+h1{font-size:clamp(2.1rem,5.4vw,3.7rem);line-height:1.08;margin:12px 0 14px}
+h1 .grad{background:linear-gradient(90deg,var(--amber),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);font-size:1.08rem;line-height:1.85;max-width:62ch;margin:0}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.04);padding:7px 13px;border-radius:999px;font-size:.86rem;color:var(--muted)}
+.pill b{color:var(--text)}
+.rig-art{background:linear-gradient(160deg,rgba(56,214,232,.12),rgba(255,178,36,.10));border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:var(--shadow)}
+.rig-art svg{width:100%;height:auto;display:block}
+.warn{border:1px solid rgba(255,178,36,.45);background:rgba(255,178,36,.09);border-radius:16px;padding:14px 18px;line-height:1.8;color:#ffe2ae;margin:8px 0 24px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 20px}
+.tab{flex:1;min-width:180px;text-align:start;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:18px;padding:16px 18px;cursor:pointer;transition:.18s}
+.tab:hover{transform:translateY(-2px)}
+.tab[aria-selected="true"]{border-color:var(--amber);background:linear-gradient(160deg,rgba(255,178,36,.16),var(--card));box-shadow:0 14px 34px rgba(0,0,0,.32)}
+.tab .t{font-weight:900;font-size:1.05rem;display:block}
+.tab .s{color:var(--muted);font-size:.88rem;display:block;margin-top:4px;line-height:1.6}
+.panel{display:none}
+.panel.active{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 6px;font-size:1.25rem}
+.card .sub{color:var(--muted);line-height:1.75;margin:0 0 18px;font-size:.94rem}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field label{display:block;font-weight:700;font-size:.9rem;margin-bottom:7px;line-height:1.5}
+.field .hint{color:var(--muted);font-weight:500;font-size:.78rem}
+.inputrow{display:flex;align-items:stretch;background:rgba(4,12,22,.65);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.inputrow:focus-within{border-color:var(--amber)}
+.inputrow input{flex:1;min-width:0;background:transparent;border:0;color:var(--text);padding:12px 13px;font-weight:800;font-size:1.02rem;direction:ltr;text-align:end}
+.inputrow .unit{display:grid;place-items:center;padding:0 12px;color:var(--amber);font-weight:800;font-size:.82rem;background:rgba(255,178,36,.08);direction:ltr;white-space:nowrap}
+.field .err{display:none;color:var(--red);font-size:.82rem;margin-top:6px;line-height:1.5}
+.field.invalid .inputrow{border-color:var(--red)}
+.field.invalid .err{display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.result{background:linear-gradient(160deg,rgba(56,214,232,.10),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:16px;padding:15px 16px}
+.result.hero-r{grid-column:1/-1;background:linear-gradient(135deg,rgba(255,178,36,.20),rgba(255,122,26,.08));border-color:rgba(255,178,36,.5)}
+.result .k{color:var(--muted);font-size:.86rem;font-weight:700;line-height:1.55}
+.result .v{font-size:1.65rem;font-weight:950;margin-top:4px;direction:ltr;text-align:start}
+[dir="rtl"] .result .v{text-align:right}
+.result .v small{font-size:.85rem;color:var(--amber);font-weight:800}
+.result .f{color:var(--muted);font-size:.78rem;margin-top:5px;line-height:1.6;direction:ltr;text-align:start;font-family:ui-monospace,Consolas,monospace}
+[dir="rtl"] .result .f{text-align:right}
+.formulas{margin-top:20px}
+.formulas h3{margin:0 0 12px}
+.formula{direction:ltr;text-align:left;background:rgba(4,12,22,.66);border:1px solid var(--line);border-inline-start:4px solid var(--cyan);border-radius:12px;padding:12px 15px;margin-bottom:10px;font-family:ui-monospace,Consolas,monospace;font-size:.92rem;line-height:1.75;overflow-x:auto;white-space:nowrap}
+.formula span{color:var(--muted);font-family:system-ui,Tahoma,sans-serif;font-size:.84rem}
+table{width:100%;border-collapse:collapse;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center;direction:ltr}
+th{color:var(--amber);font-size:.85rem}
+td{font-weight:700}
+.note{color:var(--muted);line-height:1.85;font-size:.92rem}
+.alert{display:none;border-radius:14px;padding:13px 16px;margin-top:16px;line-height:1.75;font-weight:700}
+.alert.show{display:block}
+.alert.bad{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.5);color:#ffc4c4}
+.alert.caution{background:rgba(255,178,36,.10);border:1px solid rgba(255,178,36,.45);color:#ffe2ae}
+footer{color:var(--muted);line-height:1.9;border-top:1px solid var(--line);margin-top:44px;padding-top:22px;font-size:.92rem}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+@media(max-width:560px){.fields,.results{grid-template-columns:1fr}.tab{min-width:100%}.hero{padding-top:34px}}
+@media print{header.top,.tabs,.actions,.rig-art{display:none!important}body{background:#fff;color:#111}.card,.result{background:#fff;border-color:#ccc;box-shadow:none}.panel{display:block!important;margin-bottom:24px}.lede,.card .sub,.result .k,.note{color:#444}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><span class="mark" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2 L5 22 M12 2 L19 22 M7.6 14h8.8 M9.4 8.5h5.2 M3 22h18"/></svg>
+    </span><span>RigCalc Pro<small>Drilling Calculator</small></span></div>
+    <div class="spacer"></div>
+    <button class="btn" id="langBtn" type="button">English</button>
+    <button class="btn" id="printBtn" type="button" data-i18n="print">طباعة / PDF</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow" data-i18n="eyebrow">حاسبة حفر ميدانية · تعمل دون خادم</div>
+      <h1><span data-i18n="h1a">حسابات الحفر الأساسية،</span><br><span class="grad" data-i18n="h1b">بمعادلات مكشوفة لا صناديق سوداء</span></h1>
+      <p class="lede" data-i18n="lede">ثلاث أدوات في ملف واحد: Ton-Mile لتتبّع عمر حبل الحفر، وHydraulics لسرعة الحلقة والفوهات وECD، وKill Sheet لوزن طين القتل وضغوط التدوير. كل نتيجة تحمل معادلتها، وكل مدخل يتحقق من مجاله قبل الحساب.</p>
+      <div class="pills">
+        <span class="pill"><b>3</b> <span data-i18n="pill1">حاسبات</span></span>
+        <span class="pill"><b>AR / EN</b> <span data-i18n="pill2">RTL + LTR</span></span>
+        <span class="pill"><b>0</b> <span data-i18n="pill3">اعتماديات خارجية</span></span>
+        <span class="pill"><b>MIT</b> <span data-i18n="pill4">ترخيص مفتوح</span></span>
+      </div>
+    </div>
+    <div class="rig-art" aria-hidden="true">
+      <svg viewBox="0 0 360 300" role="img">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb224"/><stop offset="1" stop-color="#38d6e8"/></linearGradient></defs>
+        <path d="M180 22 L96 262 M180 22 L264 262 M118 196h124 M136 140h88 M152 88h56" stroke="url(#g1)" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <rect x="160" y="10" width="40" height="16" rx="5" fill="#ffb224"/>
+        <line x1="180" y1="26" x2="180" y2="150" stroke="#eef6ff" stroke-width="3" stroke-dasharray="6 6"/>
+        <rect x="158" y="150" width="44" height="30" rx="6" fill="#38d6e8"/>
+        <line x1="180" y1="180" x2="180" y2="262" stroke="#eef6ff" stroke-width="6"/>
+        <path d="M60 262h240" stroke="#ffb224" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="180" cy="165" r="7" fill="#07111f"/>
+      </svg>
+    </div>
+  </section>
+
+  <div class="warn" data-i18n="disclaimer">⚠ أداة تعليمية وتخطيطية فقط — ليست مرجعاً تشغيلياً. قرارات التحكم بالبئر والحفر تُتخذ وفق إجراءات شركتك المعتمدة وورقة القتل الرسمية في الموقع وتحت إشراف مسؤول مؤهل. تحقق دائماً من الوحدات والمدخلات قبل أي استخدام ميداني.</div>
+
+  <nav class="tabs" role="tablist" aria-label="Calculators">
+    <button class="tab" role="tab" id="tab-tm" aria-controls="panel-tm" aria-selected="true" data-tab="tm" type="button">
+      <span class="t">Ton-Mile</span><span class="s" data-i18n="tabTm">خدمة حبل الحفر: رحلة كاملة، حفر، كورنغ، رحلة قصيرة</span></button>
+    <button class="tab" role="tab" id="tab-hy" aria-controls="panel-hy" aria-selected="false" data-tab="hy" type="button">
+      <span class="t">Hydraulics</span><span class="s" data-i18n="tabHy">سرعة الحلقة، فوهات البت، HHP وECD</span></button>
+    <button class="tab" role="tab" id="tab-ks" aria-controls="panel-ks" aria-selected="false" data-tab="ks" type="button">
+      <span class="t">Kill Sheet</span><span class="s" data-i18n="tabKs">KMW وICP/FCP وMAASP وجدول خفض الضغط</span></button>
+  </nav>
+
+  <!-- ============ TON-MILE ============ -->
+  <section class="panel active" id="panel-tm" role="tabpanel" aria-labelledby="tab-tm">
+    <div class="grid">
+      <div class="card">
+        <h2>Ton-Mile</h2>
+        <p class="sub" data-i18n="tmSub">المثال الافتراضي هو المثال الكلاسيكي الموثق: طين 9.6 ppg، أنبوب 13.3 lb/ft، ستاند 60 ft، بلوك 15,000 lb، كولار 300 ft × 83 lb/ft، من 4,000 إلى 4,600 ft.</p>
+        <div class="fields" id="tmFields"></div>
+        <div class="alert bad" id="tmAlert" role="alert"></div>
+        <div class="actions">
+          <button class="btn primary" type="button" data-reset="tm" data-i18n="resetExample">إعادة المثال الافتراضي</button>
+          <button class="btn" type="button" data-copy="tm" data-i18n="copySummary">نسخ الملخص</button>
+        </div>
+      </div>
+      <div>
+        <div class="card"><h2 data-i18n="results">النتائج</h2><p class="sub" data-i18n="tmResSub">طن-ميل واحد = رفع 2,000 lb لمسافة 5,280 ft ‏(= 10,560,000 ft·lb).</p>
+          <div class="results" id="tmResults"></div></div>
+        <div class="card formulas"><h3 data-i18n="formulas">المعادلات المستخدمة</h3>
+          <div class="formula">BF = (65.5 − MW) / 65.5 <span>— buoyancy factor; 65.5 ppg ≈ steel</span></div>
+          <div class="formula">Wp = DP<sub>air</sub> × BF &nbsp;·&nbsp; Wc = L<sub>dc</sub> × BF × (DC<sub>air</sub> − DP<sub>air</sub>)</div>
+          <div class="formula">RTTM = [Wp·D·(Ls + D) + 2D·(2Wb + Wc)] / (5280 × 2000)</div>
+          <div class="formula">Drilling = 3×(RTTM<sub>end</sub> − RTTM<sub>start</sub>) · Coring = 2×Δ · Short trip = 1×Δ</div>
+          <p class="note" data-i18n="tmNote">الصيغة وفق API RP 9B كما ترد في مراجع حسابات الحفر (Lapeyrouse). Wc هو الوزن الطافي الزائد للكولار/BHA عن نفس الطول من أنبوب الحفر؛ أضف HWDP وأدوات BHA إلى وزن الكولار عند وجودها.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HYDRAULICS ============ -->
+  <section class="panel" id="panel-hy" role="tabpanel" aria-labelledby="tab-hy">
+    <div class="grid">
+      <div class="card">
+        <h2>Hydraulics</h2>
+        <p class="sub" data-i18n="hySub">مثال افتراضي: 500 gpm في حفرة 8.5″ حول أنبوب 5″، طين 12 ppg، ثلاث فوهات 16/32″، فقد حلقي 220 psi عند TVD ‏9,000 ft.</p>
+        <div class="fields" id="hyFields"></div>
+        <div class="alert bad" id="hyAlert" role="alert"></div>
+        <div class="actions">
+          <button class="btn primary" type="button" data-reset="hy" data-i18n="resetExample">إعادة المثال الافتراضي</button>
+          <button class="btn" type="button" data-copy="hy" data-i18n="copySummary">نسخ الملخص</button>
+        </div>
+      </div>
+      <div>
+        <div class="card"><h2 data-i18n="results">النتائج</h2><p class="sub" data-i18n="hyResSub">وحدات حقلية: gpm وppg وin وft وpsi. معامل تصريف الفوهة Cd = 0.95 مضمّن في الثابت 10,858.</p>
+          <div class="results" id="hyResults"></div></div>
+        <div class="card formulas"><h3 data-i18n="formulas">المعادلات المستخدمة</h3>
+          <div class="formula">AV = 24.51·Q / (Dh² − Dp²) <span>[ft/min]</span> · Pipe V = 24.51·Q / ID²</div>
+          <div class="formula">Annular capacity = (Dh² − Dp²) / 1029.4 <span>[bbl/ft]</span></div>
+          <div class="formula">TFA = N · π/4 · (n/32)² <span>[in²]</span> · Vn = 0.3208·Q / TFA <span>[ft/s]</span></div>
+          <div class="formula">ΔP<sub>bit</sub> = MW·Q² / (10858 · TFA²) <span>[psi, Cd=0.95]</span></div>
+          <div class="formula">HHP = ΔP<sub>bit</sub>·Q / 1714 · HSI = HHP / (π/4 · D<sub>bit</sub>²)</div>
+          <div class="formula">ECD = MW + ΔP<sub>ann</sub> / (0.052 · TVD) · Hydrostatic = 0.052·MW·TVD</div>
+          <p class="note" data-i18n="hyNote">فقد الضغط الحلقي ΔPann مُدخل جاهزاً (من نموذج ريولوجي أو قياس)؛ هذه الأداة لا تحسبه من PV/YP حتى لا تخفي افتراضات النموذج. وحده الفقد الحلقي يدخل في ECD.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KILL SHEET ============ -->
+  <section class="panel" id="panel-ks" role="tabpanel" aria-labelledby="tab-ks">
+    <div class="grid">
+      <div class="card">
+        <h2>Kill Sheet</h2>
+        <p class="sub" data-i18n="ksSub">مثال افتراضي نظيف: TVD ‏10,000 ft، طين 10 ppg، SIDPP ‏520 psi ‏(KMW = 11.0 تماماً)، SCR ‏600 psi.</p>
+        <div class="fields" id="ksFields"></div>
+        <div class="alert bad" id="ksAlert" role="alert"></div>
+        <div class="alert caution" id="ksCaution" role="alert"></div>
+        <div class="actions">
+          <button class="btn primary" type="button" data-reset="ks" data-i18n="resetExample">إعادة المثال الافتراضي</button>
+          <button class="btn" type="button" data-copy="ks" data-i18n="copySummary">نسخ الملخص</button>
+        </div>
+      </div>
+      <div>
+        <div class="card"><h2 data-i18n="results">النتائج</h2><p class="sub" data-i18n="ksResSub">KMW يُقرَّب للأعلى إلى أقرب 0.1 ppg بعد إضافة هامش الرحلة، وFCP يُحسب من KMW المستخدم فعلياً.</p>
+          <div class="results" id="ksResults"></div></div>
+        <div class="card formulas"><h3 data-i18n="schedule">جدول خفض ضغط أنبوب الحفر (Wait &amp; Weight)</h3>
+          <table><thead><tr><th data-i18n="step">الخطوة</th><th data-i18n="cumStrokes">ضربات تراكمية</th><th>DP pressure (psi)</th></tr></thead>
+          <tbody id="ksSchedule"></tbody></table>
+          <p class="note" data-i18n="ksNote">الجدول خطي من ICP إلى FCP على ضربات الوصول إلى البت (10 خطوات متساوية) — للبئر العمودية. الآبار المنحرفة تحتاج جدولاً يتبع TVD على طول MD.</p>
+        </div>
+        <div class="card formulas"><h3 data-i18n="formulas">المعادلات المستخدمة</h3>
+          <div class="formula">Pf = SIDPP + 0.052·OMW·TVD <span>[formation pressure, psi]</span></div>
+          <div class="formula">KMW = OMW + SIDPP / (0.052·TVD) <span>→ round UP to 0.1 ppg</span></div>
+          <div class="formula">ICP = SCR + SIDPP · FCP = SCR × KMW / OMW</div>
+          <div class="formula">MAASP = (EMW<sub>LOT</sub> − MW) × 0.052 × TVD<sub>shoe</sub></div>
+          <div class="formula">Strokes = Volume / Pump output · Step-down/100 stk = (ICP−FCP)/Stk<sub>bit</sub>×100</div>
+          <p class="note" data-i18n="ksNote2">يُستخدم SIDPP لا SICP لحساب KMW لأن الحلقة تحتوي التدفق الداخل. الثابت 0.052 psi/ft لكل ppg هو ثابت الحقل القياسي في أوراق IWCF/IADC.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div data-i18n="footer">RigCalc Pro — ملف HTML واحد يعمل محلياً دون خادم أو اتصال. المعادلات موثقة داخل الكود والواجهة، والاختبارات في test.js تتحقق من أمثلة معروفة: شغّل node test.js. الترخيص MIT.</div>
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* =====================================================================
+   RigCalc Pro — pure calculation core (no DOM).
+   test.js extracts everything between CALC-START and CALC-END and runs
+   it under Node, so the shipped page and the tests share one source
+   of truth. Field units throughout: ft, lb, ppg, gpm, in, psi, bbl.
+   ===================================================================== */
+/*CALC-START*/
+function need(name, v, min, max) {
+  if (typeof v !== "number" || !Number.isFinite(v)) throw new RangeError(name + " must be a finite number");
+  if (v < min || v > max) throw new RangeError(name + " must be between " + min + " and " + max + " (got " + v + ")");
+  return v;
+}
+/* Buoyancy factor: BF = (65.5 - MW)/65.5. 65.5 ppg is the equivalent
+   density of steel (~490 lb/ft3 / 7.48 gal/ft3). */
+function buoyancyFactor(mw) { need("mudWeight", mw, 6, 22); return (65.5 - mw) / 65.5; }
+
+/* Round-trip ton-miles (API RP 9B form, Lapeyrouse):
+   RTTM = [Wp*D*(Ls+D) + 2D*(2Wb+Wc)] / (5280*2000)
+   Wp = buoyed DP weight lb/ft, D = depth ft, Ls = stand length ft,
+   Wb = travelling block assembly lb,
+   Wc = buoyed collar/BHA weight minus buoyed DP weight over same length, lb.
+   5280 ft/mile x 2000 lb/ton = 10,560,000 ft.lb per ton-mile. */
+function roundTripTonMiles(depth, wp, stand, block, wc) {
+  return (wp * depth * (stand + depth) + 2 * depth * (2 * block + wc)) / (5280 * 2000);
+}
+function tonMile(o) {
+  need("mudWeight", o.mudWeight, 6, 22); need("dpAirWeight", o.dpAirWeight, 1, 60);
+  need("standLength", o.standLength, 10, 200); need("depthStart", o.depthStart, 0, 40000);
+  need("depthEnd", o.depthEnd, 0, 40000); need("blockWeight", o.blockWeight, 0, 300000);
+  need("dcLength", o.dcLength, 0, 3000); need("dcAirWeight", o.dcAirWeight, 1, 300);
+  if (o.depthEnd < o.depthStart) throw new RangeError("depthEnd must be >= depthStart");
+  if (o.dcAirWeight < o.dpAirWeight) throw new RangeError("dcAirWeight must be >= dpAirWeight");
+  var bf = buoyancyFactor(o.mudWeight);
+  var wp = o.dpAirWeight * bf;                                  /* buoyed DP, lb/ft */
+  var wc = o.dcLength * bf * (o.dcAirWeight - o.dpAirWeight);   /* excess collar weight, lb */
+  var start = roundTripTonMiles(o.depthStart, wp, o.standLength, o.blockWeight, wc);
+  var end = roundTripTonMiles(o.depthEnd, wp, o.standLength, o.blockWeight, wc);
+  var d = end - start;
+  /* Drilling/connection = 3x delta, coring = 2x delta, short trip = 1x delta. */
+  return { bf: bf, wp: wp, wc: wc, rttmStart: start, rttmEnd: end,
+           drilling: 3 * d, coring: 2 * d, shortTrip: d };
+}
+
+/* Hydraulics (field units):
+   AV = 24.51 Q/(Dh^2-Dp^2) ft/min;  annular capacity = (Dh^2-Dp^2)/1029.4 bbl/ft
+   TFA = N*pi/4*(n/32)^2 in2;  Vn = 0.3208 Q/TFA ft/s
+   dPbit = MW Q^2/(10858 TFA^2) psi  (10858 = 12032*Cd^2, Cd = 0.95)
+   HHP = dPbit Q/1714 hp;  HSI = HHP/(pi/4 Dbit^2) hp/in2
+   Impact F = 0.01823*Cd*Q*sqrt(MW*dPbit) lbf
+   Hydrostatic = 0.052 MW TVD psi;  ECD = MW + dPann/(0.052 TVD) ppg */
+function hydraulics(o) {
+  need("flowRate", o.flowRate, 1, 3000); need("mudWeight", o.mudWeight, 6, 22);
+  need("holeDiameter", o.holeDiameter, 3, 30); need("dpOd", o.dpOd, 1, 12);
+  need("dpId", o.dpId, 0.5, 12); need("tvd", o.tvd, 100, 40000);
+  need("annularLoss", o.annularLoss, 0, 5000); need("nozzleCount", o.nozzleCount, 1, 12);
+  need("nozzleSize32", o.nozzleSize32, 4, 40); need("bitDiameter", o.bitDiameter, 3, 30);
+  if (!Number.isInteger(o.nozzleCount)) throw new RangeError("nozzleCount must be an integer");
+  if (o.holeDiameter <= o.dpOd) throw new RangeError("holeDiameter must be > dpOd");
+  if (o.dpId >= o.dpOd) throw new RangeError("dpId must be < dpOd");
+  var ann = o.holeDiameter * o.holeDiameter - o.dpOd * o.dpOd;
+  var tfa = o.nozzleCount * Math.PI / 4 * Math.pow(o.nozzleSize32 / 32, 2);
+  var bitDrop = o.mudWeight * o.flowRate * o.flowRate / (10858 * tfa * tfa);
+  var hhp = bitDrop * o.flowRate / 1714;
+  return {
+    annularVelocity: 24.51 * o.flowRate / ann,
+    pipeVelocity: 24.51 * o.flowRate / (o.dpId * o.dpId),
+    annularCapacity: ann / 1029.4,
+    hydrostatic: 0.052 * o.mudWeight * o.tvd,
+    ecd: o.mudWeight + o.annularLoss / (0.052 * o.tvd),
+    tfa: tfa, jetVelocity: 0.3208 * o.flowRate / tfa, bitDrop: bitDrop,
+    hhp: hhp, hsi: hhp / (Math.PI / 4 * o.bitDiameter * o.bitDiameter),
+    impactForce: 0.01823 * 0.95 * o.flowRate * Math.sqrt(o.mudWeight * bitDrop)
+  };
+}
+
+/* Kill sheet basics (vertical well, field units, 0.052 psi/ft/ppg):
+   Pf = SIDPP + 0.052*OMW*TVD
+   KMW = OMW + SIDPP/(0.052*TVD), + trip margin, rounded UP to 0.1 ppg
+   ICP = SCR + SIDPP;  FCP = SCR * KMWused/OMW
+   MAASP = (EMW_LOT - MW) * 0.052 * shoeTVD  (initial: OMW, final: KMWused)
+   Strokes = volume / pump output; step-down linear ICP -> FCP to bit. */
+function killSheet(o) {
+  need("tvd", o.tvd, 100, 40000); need("omw", o.omw, 6, 22);
+  need("sidpp", o.sidpp, 0, 10000); need("sicp", o.sicp, 0, 10000);
+  need("scr", o.scr, 0, 5000); need("tripMargin", o.tripMargin, 0, 2);
+  need("shoeTvd", o.shoeTvd, 0, 40000); need("emwLot", o.emwLot, 6, 25);
+  need("stringVolume", o.stringVolume, 0, 5000); need("annularVolume", o.annularVolume, 0, 10000);
+  need("pumpOutput", o.pumpOutput, 0.001, 2);
+  if (o.shoeTvd > o.tvd) throw new RangeError("shoeTvd must be <= tvd");
+  if (o.emwLot <= o.omw) throw new RangeError("emwLot must be > omw");
+  var kmwExact = o.omw + o.sidpp / (0.052 * o.tvd);
+  var kmwUsed = Math.ceil((kmwExact + o.tripMargin) * 10 - 1e-9) / 10;
+  var icp = o.scr + o.sidpp;
+  var fcp = o.scr * kmwUsed / o.omw;
+  var stkBit = o.stringVolume / o.pumpOutput;
+  var stkAnn = o.annularVolume / o.pumpOutput;
+  var schedule = [];
+  for (var i = 0; i <= 10; i++) {
+    schedule.push({ step: i, strokes: stkBit * i / 10,
+                    pressure: icp - (icp - fcp) * i / 10 });
+  }
+  return {
+    formationPressure: o.sidpp + 0.052 * o.omw * o.tvd,
+    kmwExact: kmwExact, kmwUsed: kmwUsed, icp: icp, fcp: fcp,
+    maaspInitial: (o.emwLot - o.omw) * 0.052 * o.shoeTvd,
+    maaspFinal: (o.emwLot - kmwUsed) * 0.052 * o.shoeTvd,
+    strokesToBit: stkBit, strokesBottomsUp: stkAnn,
+    strokesTotal: stkBit + stkAnn,
+    stepDownPer100: stkBit > 0 ? (icp - fcp) / stkBit * 100 : 0,
+    schedule: schedule
+  };
+}
+/*CALC-END*/
+
+/* ================= UI layer ================= */
+var I18N = {
+ ar:{print:"طباعة / PDF",eyebrow:"حاسبة حفر ميدانية · تعمل دون خادم",h1a:"حسابات الحفر الأساسية,",h1b:"بمعادلات مكشوفة لا صناديق سوداء",
+ lede:"ثلاث أدوات في ملف واحد: Ton-Mile لتتبّع عمر حبل الحفر، وHydraulics لسرعة الحلقة والفوهات وECD، وKill Sheet لوزن طين القتل وضغوط التدوير. كل نتيجة تحمل معادلتها، وكل مدخل يتحقق من مجاله قبل الحساب.",
+ pill1:"حاسبات",pill2:"RTL + LTR",pill3:"اعتماديات خارجية",pill4:"ترخيص مفتوح",
+ disclaimer:"⚠ أداة تعليمية وتخطيطية فقط — ليست مرجعاً تشغيلياً. قرارات التحكم بالبئر والحفر تُتخذ وفق إجراءات شركتك المعتمدة وورقة القتل الرسمية في الموقع وتحت إشراف مسؤول مؤهل. تحقق دائماً من الوحدات والمدخلات قبل أي استخدام ميداني.",
+ tabTm:"خدمة حبل الحفر: رحلة كاملة، حفر، كورنغ، رحلة قصيرة",tabHy:"سرعة الحلقة، فوهات البت، HHP وECD",tabKs:"KMW وICP/FCP وMAASP وجدول خفض الضغط",
+ tmSub:"المثال الافتراضي هو المثال الكلاسيكي الموثق: طين 9.6 ppg، أنبوب 13.3 lb/ft، ستاند 60 ft، بلوك 15,000 lb، كولار 300 ft × 83 lb/ft، من 4,000 إلى 4,600 ft.",
+ hySub:"مثال افتراضي: 500 gpm في حفرة 8.5″ حول أنبوب 5″، طين 12 ppg، ثلاث فوهات 16/32″، فقد حلقي 220 psi عند TVD ‏9,000 ft.",
+ ksSub:"مثال افتراضي نظيف: TVD ‏10,000 ft، طين 10 ppg، SIDPP ‏520 psi ‏(KMW = 11.0 تماماً)، SCR ‏600 psi.",
+ results:"النتائج",formulas:"المعادلات المستخدمة",resetExample:"إعادة المثال الافتراضي",copySummary:"نسخ الملخص",copied:"تم النسخ ✓",
+ tmResSub:"طن-ميل واحد = رفع 2,000 lb لمسافة 5,280 ft ‏(= 10,560,000 ft·lb).",
+ hyResSub:"وحدات حقلية: gpm وppg وin وft وpsi. معامل تصريف الفوهة Cd = 0.95 مضمّن في الثابت 10,858.",
+ ksResSub:"KMW يُقرَّب للأعلى إلى أقرب 0.1 ppg بعد إضافة هامش الرحلة، وFCP يُحسب من KMW المستخدم فعلياً.",
+ tmNote:"الصيغة وفق API RP 9B كما ترد في مراجع حسابات الحفر (Lapeyrouse). Wc هو الوزن الطافي الزائد للكولار/BHA عن نفس الطول من أنبوب الحفر؛ أضف HWDP وأدوات BHA إلى وزن الكولار عند وجودها.",
+ hyNote:"فقد الضغط الحلقي ΔPann مُدخل جاهزاً (من نموذج ريولوجي أو قياس)؛ هذه الأداة لا تحسبه من PV/YP حتى لا تخفي افتراضات النموذج. وحده الفقد الحلقي يدخل في ECD.",
+ schedule:"جدول خفض ضغط أنبوب الحفر (Wait & Weight)",step:"الخطوة",cumStrokes:"ضربات تراكمية",
+ ksNote:"الجدول خطي من ICP إلى FCP على ضربات الوصول إلى البت (10 خطوات متساوية) — للبئر العمودية. الآبار المنحرفة تحتاج جدولاً يتبع TVD على طول MD.",
+ ksNote2:"يُستخدم SIDPP لا SICP لحساب KMW لأن الحلقة تحتوي التدفق الداخل. الثابت 0.052 psi/ft لكل ppg هو ثابت الحقل القياسي في أوراق IWCF/IADC.",
+ footer:"RigCalc Pro — ملف HTML واحد يعمل محلياً دون خادم أو اتصال. المعادلات موثقة داخل الكود والواجهة، والاختبارات في test.js تتحقق من أمثلة معروفة: شغّل node test.js. الترخيص MIT.",
+ rangeErr:function(a,b){return "أدخل رقماً بين "+a+" و "+b;},fixInputs:"صحّح المدخلات المميزة بالأحمر — لم تُحسب نتيجة جديدة.",
+ cross:{depthEnd:"عمق النهاية يجب أن يكون ≥ عمق البداية",dcAirWeight:"وزن الكولار يجب أن يكون ≥ وزن الأنبوب",
+ holeDiameter:"قطر الحفرة يجب أن يكون أكبر من قطر الأنبوب الخارجي",dpId:"القطر الداخلي يجب أن يكون أصغر من الخارجي",
+ shoeTvd:"عمق الحذاء (TVD) لا يتجاوز TVD البئر",emwLot:"EMW عند التسرب يجب أن يكون أكبر من وزن الطين الحالي"},
+ sicpWarn:"تنبيه: SICP أصغر من SIDPP — عادةً SICP أكبر لأن التدفق الداخل أخف من الطين. تحقق من قراءات الإغلاق واستقرارها.",
+ fields:{mudWeight:"وزن الطين",dpAirWeight:"وزن أنبوب الحفر في الهواء",standLength:"طول الستاند",depthStart:"عمق البداية",depthEnd:"عمق النهاية",blockWeight:"وزن البلوك المتحرك وتجميعه",dcLength:"طول الكولار / BHA",dcAirWeight:"وزن الكولار في الهواء",
+ flowRate:"معدل التدفق Q",holeDiameter:"قطر الحفرة Dh",dpOd:"قطر الأنبوب الخارجي Dp",dpId:"قطر الأنبوب الداخلي ID",tvd:"العمق العمودي TVD",annularLoss:"فقد الضغط الحلقي ΔPann",nozzleCount:"عدد الفوهات",nozzleSize32:"قياس الفوهة (32nds)",bitDiameter:"قطر البت",
+ omw:"وزن الطين الحالي OMW",sidpp:"SIDPP — ضغط إغلاق أنبوب الحفر",sicp:"SICP — ضغط إغلاق الكيسنغ",scr:"ضغط التدوير البطيء SCR",tripMargin:"هامش الرحلة (اختياري)",shoeTvd:"TVD حذاء الكيسنغ",emwLot:"EMW عند LOT/FIT",stringVolume:"حجم خيط الحفر",annularVolume:"حجم الحلقة",pumpOutput:"إخراج المضخة"},
+ out:{bf:"معامل الطفو BF",wp:"وزن الأنبوب الطافي Wp",wc:"الوزن الزائد للكولار Wc",rttmStart:"رحلة كاملة عند البداية",rttmEnd:"رحلة كاملة عند النهاية",drilling:"حفر / توصيلات (3×Δ)",coring:"كورنغ (2×Δ)",shortTrip:"رحلة قصيرة (1×Δ)",
+ annularVelocity:"سرعة الحلقة AV",pipeVelocity:"سرعة داخل الأنبوب",annularCapacity:"سعة الحلقة",hydrostatic:"الضغط الهيدروستاتيكي",ecd:"كثافة التدوير المكافئة ECD",tfa:"مساحة الفوهات الكلية TFA",jetVelocity:"سرعة النفث Vn",bitDrop:"فقد ضغط البت ΔPbit",hhp:"قدرة هيدروليكية عند البت HHP",hsi:"HSI لكل بوصة مربعة",impactForce:"قوة صدم النفث",
+ formationPressure:"ضغط التكوين Pf",kmwExact:"KMW الدقيق",kmwUsed:"KMW المستخدم (مقرّب للأعلى)",icp:"ضغط التدوير الابتدائي ICP",fcp:"ضغط التدوير النهائي FCP",maaspInitial:"MAASP الابتدائي",maaspFinal:"MAASP مع طين القتل",strokesToBit:"ضربات إلى البت",strokesBottomsUp:"ضربات قاع-إلى-سطح",strokesTotal:"ضربات التدوير الكلي",stepDownPer100:"خفض الضغط لكل 100 ضربة"}},
+ en:{print:"Print / PDF",eyebrow:"Field drilling calculator · works offline, no server",h1a:"Core drilling calculations,",h1b:"with open formulas — no black boxes",
+ lede:"Three tools in one file: Ton-Mile for drilling-line service life, Hydraulics for annular velocity, bit nozzles and ECD, and a Kill Sheet for kill mud weight and circulating pressures. Every result carries its formula, and every input is range-checked before it is used.",
+ pill1:"calculators",pill2:"RTL + LTR",pill3:"external dependencies",pill4:"open license",
+ disclaimer:"⚠ Training and planning aid only — not an operational authority. Well-control and drilling decisions follow your company's approved procedures, the rig's official kill sheet, and a qualified supervisor. Always verify units and inputs before any field use.",
+ tabTm:"Drilling-line service: round trip, drilling, coring, short trip",tabHy:"Annular velocity, bit nozzles, HHP and ECD",tabKs:"KMW, ICP/FCP, MAASP and pressure step-down",
+ tmSub:"Default is the classic documented example: 9.6 ppg mud, 13.3 lb/ft pipe, 60 ft stands, 15,000 lb block, 300 ft × 83 lb/ft collars, 4,000 → 4,600 ft.",
+ hySub:"Default example: 500 gpm in an 8.5″ hole around 5″ pipe, 12 ppg mud, three 16/32″ nozzles, 220 psi annular loss at 9,000 ft TVD.",
+ ksSub:"Clean default example: 10,000 ft TVD, 10 ppg mud, SIDPP 520 psi (KMW = 11.0 exactly), SCR 600 psi.",
+ results:"Results",formulas:"Formulas used",resetExample:"Reset to example",copySummary:"Copy summary",copied:"Copied ✓",
+ tmResSub:"One ton-mile = lifting 2,000 lb through 5,280 ft (= 10,560,000 ft·lb).",
+ hyResSub:"Field units: gpm, ppg, in, ft, psi. Nozzle discharge coefficient Cd = 0.95 is embedded in the 10,858 constant.",
+ ksResSub:"KMW is rounded UP to the next 0.1 ppg after adding trip margin; FCP uses the KMW actually pumped.",
+ tmNote:"API RP 9B form as given in drilling-calculation references (Lapeyrouse). Wc is the buoyed collar/BHA weight minus buoyed drill-pipe weight over the same length; include HWDP and BHA tools in the collar weight when present.",
+ hyNote:"Annular loss ΔPann is an input (from a rheology model or measurement); this tool does not derive it from PV/YP, so no model assumptions are hidden. Only annular loss enters ECD.",
+ schedule:"Drill-pipe pressure step-down (Wait & Weight)",step:"Step",cumStrokes:"Cumulative strokes",
+ ksNote:"Linear from ICP to FCP over strokes-to-bit (10 equal steps) — vertical well. Deviated wells need a schedule that follows TVD along MD.",
+ ksNote2:"KMW uses SIDPP, not SICP, because the annulus contains the influx. 0.052 psi/ft per ppg is the standard field constant on IWCF/IADC sheets.",
+ footer:"RigCalc Pro — one HTML file that runs locally with no server or connection. Formulas are documented in code and UI; test.js verifies known examples: run node test.js. MIT license.",
+ rangeErr:function(a,b){return "Enter a number between "+a+" and "+b;},fixInputs:"Fix the highlighted inputs — no new result was calculated.",
+ cross:{depthEnd:"End depth must be ≥ start depth",dcAirWeight:"Collar weight must be ≥ pipe weight",
+ holeDiameter:"Hole diameter must exceed pipe OD",dpId:"Pipe ID must be smaller than pipe OD",
+ shoeTvd:"Shoe TVD cannot exceed well TVD",emwLot:"LOT EMW must exceed current mud weight"},
+ sicpWarn:"Caution: SICP is below SIDPP — SICP normally reads higher because the influx is lighter than mud. Check the stabilised shut-in readings.",
+ fields:{mudWeight:"Mud weight",dpAirWeight:"Drill-pipe air weight",standLength:"Stand length",depthStart:"Start depth",depthEnd:"End depth",blockWeight:"Travelling block assembly",dcLength:"Collar / BHA length",dcAirWeight:"Collar air weight",
+ flowRate:"Flow rate Q",holeDiameter:"Hole diameter Dh",dpOd:"Pipe OD Dp",dpId:"Pipe ID",tvd:"True vertical depth",annularLoss:"Annular pressure loss ΔPann",nozzleCount:"Nozzle count",nozzleSize32:"Nozzle size (32nds)",bitDiameter:"Bit diameter",
+ omw:"Original mud weight OMW",sidpp:"SIDPP — shut-in drill-pipe pressure",sicp:"SICP — shut-in casing pressure",scr:"Slow circulating pressure SCR",tripMargin:"Trip margin (optional)",shoeTvd:"Casing shoe TVD",emwLot:"EMW at LOT/FIT",stringVolume:"Drill-string volume",annularVolume:"Annular volume",pumpOutput:"Pump output"},
+ out:{bf:"Buoyancy factor BF",wp:"Buoyed pipe weight Wp",wc:"Excess collar weight Wc",rttmStart:"Round trip at start",rttmEnd:"Round trip at end",drilling:"Drilling / connections (3×Δ)",coring:"Coring (2×Δ)",shortTrip:"Short trip (1×Δ)",
+ annularVelocity:"Annular velocity AV",pipeVelocity:"Velocity inside pipe",annularCapacity:"Annular capacity",hydrostatic:"Hydrostatic pressure",ecd:"Equivalent circulating density ECD",tfa:"Total flow area TFA",jetVelocity:"Jet velocity Vn",bitDrop:"Bit pressure drop ΔPbit",hhp:"Bit hydraulic horsepower HHP",hsi:"HSI per square inch",impactForce:"Jet impact force",
+ formationPressure:"Formation pressure Pf",kmwExact:"KMW (exact)",kmwUsed:"KMW to pump (rounded up)",icp:"Initial circulating pressure ICP",fcp:"Final circulating pressure FCP",maaspInitial:"MAASP (initial)",maaspFinal:"MAASP (kill mud)",strokesToBit:"Strokes to bit",strokesBottomsUp:"Bottoms-up strokes",strokesTotal:"Total circulation strokes",stepDownPer100:"Step-down per 100 strokes"}}
+};
+
+var SPECS = {
+ tm:{fn:tonMile,fields:[
+   ["mudWeight",9.6,"ppg",6,22],["dpAirWeight",13.3,"lb/ft",1,60],["standLength",60,"ft",10,200],
+   ["depthStart",4000,"ft",0,40000],["depthEnd",4600,"ft",0,40000],["blockWeight",15000,"lb",0,300000],
+   ["dcLength",300,"ft",0,3000],["dcAirWeight",83,"lb/ft",1,300]],
+  out:[["drilling","ton-mi",2,1,"3×(RTTM_end − RTTM_start)"],["rttmStart","ton-mi",2,0,"RTTM @ start depth"],
+       ["rttmEnd","ton-mi",2,0,"RTTM @ end depth"],["coring","ton-mi",2,0,"2×ΔRTTM"],["shortTrip","ton-mi",2,0,"1×ΔRTTM"],
+       ["bf","",4,0,"(65.5−MW)/65.5"],["wp","lb/ft",2,0,"DP_air × BF"],["wc","lb",0,0,"L_dc·BF·(DC−DP)"]]},
+ hy:{fn:hydraulics,fields:[
+   ["flowRate",500,"gpm",1,3000],["mudWeight",12,"ppg",6,22],["holeDiameter",8.5,"in",3,30],
+   ["dpOd",5,"in",1,12],["dpId",4.276,"in",0.5,12],["tvd",9000,"ft",100,40000],
+   ["annularLoss",220,"psi",0,5000],["nozzleCount",3,"×",1,12],["nozzleSize32",16,"/32 in",4,40],["bitDiameter",8.5,"in",3,30]],
+  out:[["ecd","ppg",2,1,"MW + ΔPann/(0.052·TVD)"],["annularVelocity","ft/min",1,0,"24.51Q/(Dh²−Dp²)"],
+       ["pipeVelocity","ft/min",1,0,"24.51Q/ID²"],["annularCapacity","bbl/ft",4,0,"(Dh²−Dp²)/1029.4"],
+       ["hydrostatic","psi",0,0,"0.052·MW·TVD"],["tfa","in²",4,0,"N·π/4·(n/32)²"],
+       ["jetVelocity","ft/s",1,0,"0.3208Q/TFA"],["bitDrop","psi",0,0,"MW·Q²/(10858·TFA²)"],
+       ["hhp","hp",1,0,"ΔPbit·Q/1714"],["hsi","hp/in²",2,0,"HHP/(π/4·Dbit²)"],["impactForce","lbf",0,0,"0.01823·Cd·Q·√(MW·ΔPbit)"]]},
+ ks:{fn:killSheet,fields:[
+   ["tvd",10000,"ft",100,40000],["omw",10,"ppg",6,22],["sidpp",520,"psi",0,10000],["sicp",800,"psi",0,10000],
+   ["scr",600,"psi",0,5000],["tripMargin",0,"ppg",0,2],["shoeTvd",5000,"ft",0,40000],["emwLot",14,"ppg",6,25],
+   ["stringVolume",180,"bbl",0,5000],["annularVolume",450,"bbl",0,10000],["pumpOutput",0.12,"bbl/stk",0.001,2]],
+  out:[["kmwUsed","ppg",1,1,"ceil0.1(OMW + SIDPP/(0.052·TVD) + margin)"],["kmwExact","ppg",3,0,"OMW + SIDPP/(0.052·TVD)"],
+       ["formationPressure","psi",0,0,"SIDPP + 0.052·OMW·TVD"],["icp","psi",0,0,"SCR + SIDPP"],
+       ["fcp","psi",0,0,"SCR × KMW/OMW"],["maaspInitial","psi",0,0,"(EMW−OMW)·0.052·shoeTVD"],
+       ["maaspFinal","psi",0,0,"(EMW−KMW)·0.052·shoeTVD"],["strokesToBit","stk",0,0,"string vol / pump output"],
+       ["strokesBottomsUp","stk",0,0,"annular vol / pump output"],["strokesTotal","stk",0,0,"to bit + bottoms-up"],
+       ["stepDownPer100","psi/100stk",1,0,"(ICP−FCP)/stk_bit×100"]]}
+};
+var CROSS = {tm:[["depthEnd","depthStart",">="],["dcAirWeight","dpAirWeight",">="]],
+             hy:[["holeDiameter","dpOd",">"],["dpId","dpOd","<"]],
+             ks:[["shoeTvd","tvd","<="],["emwLot","omw",">"]]};
+var lang = "ar", summaries = {};
+try { lang = localStorage.getItem("rigcalc-lang") || "ar"; } catch(e) {}
+if (lang !== "ar" && lang !== "en") lang = "ar";
+function t(){ return I18N[lang]; }
+function fmt(v,d){ return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+
+function buildFields(key){
+  var box = document.getElementById(key+"Fields"); box.innerHTML = "";
+  SPECS[key].fields.forEach(function(f){
+    var div = document.createElement("div"); div.className = "field"; div.id = "f-"+key+"-"+f[0];
+    div.innerHTML = '<label for="in-'+key+'-'+f[0]+'"></label>'+
+      '<div class="inputrow"><input id="in-'+key+'-'+f[0]+'" type="number" inputmode="decimal" step="any" value="'+f[1]+'">'+
+      '<span class="unit">'+f[2]+'</span></div><div class="err" role="alert"></div>';
+    box.appendChild(div);
+    div.querySelector("input").addEventListener("input", function(){ calc(key); });
+  });
+}
+function labelFields(key){
+  SPECS[key].fields.forEach(function(f){
+    document.querySelector("#f-"+key+"-"+f[0]+" label").textContent = t().fields[f[0]];
+  });
+}
+function calc(key){
+  var spec = SPECS[key], input = {}, ok = true;
+  spec.fields.forEach(function(f){
+    var el = document.getElementById("in-"+key+"-"+f[0]);
+    var wrap = document.getElementById("f-"+key+"-"+f[0]);
+    var v = parseFloat(el.value);
+    var bad = !Number.isFinite(v) || v < f[3] || v > f[4] || (f[0]==="nozzleCount" && !Number.isInteger(v));
+    wrap.classList.toggle("invalid", bad);
+    el.setAttribute("aria-invalid", bad ? "true" : "false");
+    if (bad){ wrap.querySelector(".err").textContent = t().rangeErr(f[3], f[4]); ok = false; }
+    input[f[0]] = v;
+  });
+  if (ok) CROSS[key].forEach(function(c){
+    var a = input[c[0]], b = input[c[1]];
+    var bad = c[2]===">=" ? a<b : c[2]===">" ? a<=b : c[2]==="<" ? a>=b : a>b;
+    if (bad){ var wrap = document.getElementById("f-"+key+"-"+c[0]);
+      wrap.classList.add("invalid"); wrap.querySelector(".err").textContent = t().cross[c[0]]; ok = false; }
+  });
+  var alertBox = document.getElementById(key+"Alert");
+  if (!ok){ alertBox.textContent = t().fixInputs; alertBox.classList.add("show"); return; }
+  alertBox.classList.remove("show");
+  var r;
+  try { r = spec.fn(input); } catch(e){ alertBox.textContent = e.message; alertBox.classList.add("show"); return; }
+  var html = "", lines = ["RigCalc Pro — " + key.toUpperCase()];
+  spec.out.forEach(function(o){
+    var val = fmt(r[o[0]], o[2]);
+    html += '<div class="result'+(o[3]?' hero-r':'')+'"><div class="k">'+t().out[o[0]]+'</div>'+
+            '<div class="v">'+val+' <small>'+o[1]+'</small></div><div class="f">'+o[4]+'</div></div>';
+    lines.push(t().out[o[0]] + ": " + val + " " + o[1]);
+  });
+  document.getElementById(key+"Results").innerHTML = html;
+  summaries[key] = lines.join("\n");
+  if (key === "ks"){
+    document.getElementById("ksSchedule").innerHTML = r.schedule.map(function(s){
+      return "<tr><td>"+s.step+"</td><td>"+fmt(s.strokes,0)+"</td><td>"+fmt(s.pressure,0)+"</td></tr>";
+    }).join("");
+    var caution = document.getElementById("ksCaution");
+    var warn = input.sicp < input.sidpp;
+    caution.textContent = warn ? t().sicpWarn : "";
+    caution.classList.toggle("show", warn);
+  }
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.getElementById("langBtn").textContent = lang === "ar" ? "English" : "العربية";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var v = t()[el.getAttribute("data-i18n")]; if (typeof v === "string") el.textContent = v;
+  });
+  ["tm","hy","ks"].forEach(function(k){ labelFields(k); calc(k); });
+  try { localStorage.setItem("rigcalc-lang", lang); } catch(e) {}
+}
+["tm","hy","ks"].forEach(buildFields);
+document.querySelectorAll(".tab").forEach(function(tab){
+  tab.addEventListener("click", function(){
+    document.querySelectorAll(".tab").forEach(function(x){ x.setAttribute("aria-selected","false"); });
+    document.querySelectorAll(".panel").forEach(function(x){ x.classList.remove("active"); });
+    tab.setAttribute("aria-selected","true");
+    document.getElementById("panel-"+tab.getAttribute("data-tab")).classList.add("active");
+  });
+});
+document.querySelectorAll("[data-reset]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var key = btn.getAttribute("data-reset");
+    SPECS[key].fields.forEach(function(f){ document.getElementById("in-"+key+"-"+f[0]).value = f[1]; });
+    calc(key);
+  });
+});
+document.querySelectorAll("[data-copy]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var key = btn.getAttribute("data-copy");
+    function done(){ var old = btn.textContent; btn.textContent = t().copied;
+      setTimeout(function(){ btn.textContent = old; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(summaries[key] || "").then(done, done);
+    else done();
+  });
+});
+document.getElementById("langBtn").addEventListener("click", function(){
+  lang = lang === "ar" ? "en" : "ar"; applyLang();
+});
+document.getElementById("printBtn").addEventListener("click", function(){ window.print(); });
+applyLang();
+</script>
+</body>
+</html>
